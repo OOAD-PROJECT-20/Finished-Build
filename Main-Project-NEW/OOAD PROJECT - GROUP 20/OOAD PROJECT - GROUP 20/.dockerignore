@@ -1,0 +1,12 @@
+target/
+!target/*.jar
+.git
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+node_modules/
+src/
+!src/main/
+!src/main/java/
+!src/main/resources/
