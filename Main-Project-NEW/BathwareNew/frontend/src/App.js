@@ -11,33 +11,36 @@ import AdminTicket from "./pages/AdminTicket";
 import UserTicket from "./pages/UserTicket";
 import CustomerOrders from "./pages/CustomerOrders";
 import AdminProductManagement from "./pages/AdminProductManagement";
+import CartCheckoutPage from "./pages/CartCheckoutPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import './App.css';
 
 function App() {
     const [role, setRole] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     console.log("🔄 App.js RENDER - Current role:", role);
 
     useEffect(() => {
         console.log("✅ App.js useEffect running");
-        const savedRole = localStorage.getItem('userRole');
-        console.log("📦 Saved role from localStorage:", savedRole);
+        const savedRole = sessionStorage.getItem('userRole');
+        console.log("📦 Saved role from sessionStorage:", savedRole);
         if (savedRole) {
             console.log("✅ Setting role to:", savedRole);
             setRole(savedRole);
         } else {
             console.log("⚠️ No saved role found");
         }
+        setIsLoading(false);
     }, []);
 
     const handleRoleChange = (newRole) => {
         console.log("🔧 handleRoleChange called with:", newRole);
         if (!newRole) {
-            console.log("🗑️ Clearing localStorage");
-            localStorage.removeItem('username');
-            localStorage.removeItem('userRole');
-            localStorage.removeItem('userId');
+            console.log("🗑️ Clearing sessionStorage");
+            sessionStorage.removeItem('username');
+            sessionStorage.removeItem('userRole');
+            sessionStorage.removeItem('userId');
         }
         console.log("📝 Setting role state to:", newRole);
         setRole(newRole);
@@ -46,20 +49,21 @@ function App() {
     return (
         <Router>
             <Routes>
-                <Route path="/" element={<LoginPage setRole={handleRoleChange} />} />
+                <Route path="/" element={<ProductHomePage />} />
+                <Route path="/login" element={<LoginPage setRole={handleRoleChange} />} />
                 <Route path="/signup" element={<SignUpPage />} />
                 <Route path="/admin" element={
-                    <ProtectedRoute role={role} requiredRole="ADMIN">
+                    <ProtectedRoute role={role} requiredRole="ADMIN" isLoading={isLoading}>
                         <AdminPage />
                     </ProtectedRoute>
                 } />
                 <Route path="/customer" element={
-                    <ProtectedRoute role={role} requiredRole="USER">
+                    <ProtectedRoute role={role} requiredRole="USER" isLoading={isLoading}>
                         <CustomerPage />
                     </ProtectedRoute>
                 } />
                 <Route path="/users" element={
-                    <ProtectedRoute role={role} requiredRole="ADMIN">
+                    <ProtectedRoute role={role} requiredRole="ADMIN" isLoading={isLoading}>
                         <AdminUserPage />
                     </ProtectedRoute>
                 } />
@@ -69,28 +73,33 @@ function App() {
 
                 {/* Quotations and Tickets */}
                 <Route path="/admin/quotations" element={
-                    <ProtectedRoute role={role} requiredRole="ADMIN">
+                    <ProtectedRoute role={role} requiredRole="ADMIN" isLoading={isLoading}>
                         <AdminQuotationsPage />
                     </ProtectedRoute>
                 } />
                 <Route path="/admin/tickets" element={
-                    <ProtectedRoute role={role} requiredRole="ADMIN">
+                    <ProtectedRoute role={role} requiredRole="ADMIN" isLoading={isLoading}>
                         <AdminTicket />
                     </ProtectedRoute>
                 } />
                 <Route path="/admin/products" element={
-                    <ProtectedRoute role={role} requiredRole="ADMIN">
+                    <ProtectedRoute role={role} requiredRole="ADMIN" isLoading={isLoading}>
                         <AdminProductManagement />
                     </ProtectedRoute>
                 } />
                 <Route path="/user/tickets" element={
-                    <ProtectedRoute role={role} requiredRole="USER">
+                    <ProtectedRoute role={role} requiredRole="USER" isLoading={isLoading}>
                         <UserTicket />
                     </ProtectedRoute>
                 } />
                 <Route path="/user/orders" element={
-                    <ProtectedRoute role={role} requiredRole="USER">
+                    <ProtectedRoute role={role} requiredRole="USER" isLoading={isLoading}>
                         <CustomerOrders />
+                    </ProtectedRoute>
+                } />
+                <Route path="/cart" element={
+                    <ProtectedRoute role={role} requiredRole="USER" isLoading={isLoading}>
+                        <CartCheckoutPage />
                     </ProtectedRoute>
                 } />
 

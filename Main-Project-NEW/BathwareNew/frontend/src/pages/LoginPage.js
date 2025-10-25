@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import './LoginPage.css';
+import './ShopPages.css';
 
 const LoginPage = ({ setRole }) => {
     const [username, setUsername] = useState("");
@@ -40,25 +41,24 @@ const LoginPage = ({ setRole }) => {
             if (data.role) {
                 console.log("✅ Login successful - Role:", data.role);
 
-                // Store ALL necessary data in localStorage
-                localStorage.setItem('username', username);
-                localStorage.setItem('userRole', data.role);
-                console.log("💾 Stored in localStorage - userRole:", localStorage.getItem('userRole'));
+                // Store ALL necessary data in sessionStorage (tab-specific)
+                sessionStorage.setItem('username', username);
+                sessionStorage.setItem('userRole', data.role);
+                console.log("💾 Stored in sessionStorage - userRole:", sessionStorage.getItem('userRole'));
 
                 // Store userId if available
                 if (data.userId || data.id) {
-                    localStorage.setItem('userId', data.userId || data.id);
-                    console.log("💾 Stored userId:", localStorage.getItem('userId'));
+                    sessionStorage.setItem('userId', data.userId || data.id);
+                    console.log("💾 Stored userId:", sessionStorage.getItem('userId'));
                 }
 
                 // Set role in App.js state
                 console.log("📝 Calling setRole with:", data.role);
                 setRole(data.role);
 
-                // Navigate based on role
-                const targetPath = data.role === "ADMIN" ? "/admin" : "/customer";
-                console.log("🚀 Navigating to:", targetPath);
-                navigate(targetPath);
+                // Navigate to shop page for all users
+                console.log("🚀 Navigating to: /shop");
+                navigate("/shop");
             } else {
                 console.log("❌ No role in response");
                 setError(data.message || "Login failed");
@@ -70,39 +70,77 @@ const LoginPage = ({ setRole }) => {
     };
 
     return (
-        <div className="login-container">
-            <h2>Login</h2>
-            <form onSubmit={handleLogin}>
-                <input
-                    type="text"
-                    placeholder="Username"
-                    value={username}
-                    onChange={e => setUsername(e.target.value)}
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                />
-                <button type="submit">Login</button>
-            </form>
-            {error && <p className="error">{error}</p>}
-            <p>
-                Don't have an account?{" "}
-                <span
-                    onClick={() => {
-                        playBeep();
-                        navigate("/signup");
-                    }}
-                    style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
-                >
-                    Sign up here
-                </span>
-            </p>
-            <p>Test credentials: admin/adminpass, user/userpass</p>
+        <div className="page-container">
+            {/* Header */}
+            <header className="shop-header">
+                <div className="shop-header-content">
+                    <div className="shop-header-inner">
+                        {/* Logo Section */}
+                        <div className="shop-logo-section">
+                            <div className="shop-logo">
+                                <div className="shop-logo-main">Kodikara</div>
+                                <div className="shop-logo-sub">ENTERPRISES</div>
+                            </div>
+                            <div className="shop-tagline">Premium Bathware Solutions</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div className="login-container" style={{ padding: '4rem 2rem' }}>
+                <h2>Login</h2>
+                <form onSubmit={handleLogin}>
+                    <input
+                        type="text"
+                        placeholder="Username"
+                        value={username}
+                        onChange={e => setUsername(e.target.value)}
+                        required
+                    />
+                    <input
+                        type="password"
+                        placeholder="Password"
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        required
+                    />
+                    <button type="submit">Login</button>
+                </form>
+                {error && <p className="error">{error}</p>}
+                <p>
+                    Don't have an account?{" "}
+                    <span
+                        onClick={() => {
+                            playBeep();
+                            navigate("/signup");
+                        }}
+                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
+                    >
+                        Sign up here
+                    </span>
+                </p>
+                <p>Test credentials: admin/adminpass, user/userpass</p>
+            </div>
+
+            {/* Footer */}
+            <footer className="bg-gradient-to-r from-[#25378C] to-blue-800 text-white py-16 px-4 sm:px-6 lg:px-8 mt-16">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="flex flex-col mb-4">
+                            <div className="text-2xl font-bold text-white tracking-wide">
+                                Kodikara
+                            </div>
+                            <div className="text-xs font-semibold text-blue-200 tracking-[0.2em] -mt-1">
+                                ENTERPRISES
+                            </div>
+                        </div>
+                        <p className="text-blue-200 mb-8">Your trusted partner for premium bathware solutions and exceptional quality products.</p>
+                        <div className="border-t border-blue-600 pt-8 text-blue-200">
+                            <p>&copy; 2025 Kodikara Enterprises. All rights reserved.</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 };

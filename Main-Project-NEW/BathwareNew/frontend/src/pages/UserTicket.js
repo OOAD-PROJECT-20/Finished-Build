@@ -1,25 +1,25 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from 'lucide-react';
 import "./UserTicket.css";
+import './ShopPages.css';
 
 const UserTickets = () => {
+    const navigate = useNavigate();
     const [tickets, setTickets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [newTicket, setNewTicket] = useState({
         supportType: "",
         description: ""
     });
-    const [debugInfo, setDebugInfo] = useState({
-        userId: null,
-        username: null,
-        role: null
-    });
+
 
     useEffect(() => {
         // Load debug info
-        const userId = localStorage.getItem('userId');
-        const username = localStorage.getItem('username');
-        const role = localStorage.getItem('userRole');
-        setDebugInfo({ userId, username, role });
+        const userId = sessionStorage.getItem('userId');
+        const username = sessionStorage.getItem('username');
+        const role = sessionStorage.getItem('userRole');
+
         console.log("🔍 DEBUG INFO:", { userId, username, role });
         
         loadTickets();
@@ -27,11 +27,11 @@ const UserTickets = () => {
 
     const loadTickets = async () => {
         try {
-            const userId = localStorage.getItem('userId');
+            const userId = sessionStorage.getItem('userId');
             console.log("🔍 Fetching tickets for userId:", userId);
             
             if (!userId) {
-                console.error("❌ No userId found in localStorage");
+                console.error("❌ No userId found in sessionStorage");
                 setLoading(false);
                 return;
             }
@@ -72,7 +72,7 @@ const UserTickets = () => {
     const handleCreateTicket = async (e) => {
         e.preventDefault();
         try {
-            const userId = localStorage.getItem('userId');
+            const userId = sessionStorage.getItem('userId');
             if (!userId) {
                 alert("Please login first");
                 return;
@@ -120,22 +120,34 @@ const UserTickets = () => {
     if (loading) return <p className="tickets-loading">Loading tickets...</p>;
 
     return (
-        <div className="user-tickets">
-            {/* Debug Info Banner */}
-            <div style={{
-                background: '#f0f9ff',
-                border: '2px solid #0ea5e9',
-                borderRadius: '8px',
-                padding: '12px 16px',
-                marginBottom: '20px',
-                fontFamily: 'monospace'
-            }}>
-                <strong>🔍 DEBUG INFO:</strong><br/>
-                User ID: <span style={{color: '#0ea5e9', fontWeight: 'bold'}}>{debugInfo.userId || 'NOT FOUND'}</span> | 
-                Username: <span style={{color: '#10b981'}}>{debugInfo.username || 'NOT FOUND'}</span> | 
-                Role: <span style={{color: '#f59e0b'}}>{debugInfo.role || 'NOT FOUND'}</span>
-            </div>
+        <div>
+            {/* Header */}
+            <header className="shop-header">
+                <div className="shop-header-content">
+                    <div className="shop-header-inner">
+                        {/* Left: Back Button */}
+                        <button 
+                            onClick={() => navigate('/customer')} 
+                            className="flex items-center gap-2 text-slate-700 hover:text-blue-600 transition-colors"
+                            style={{ padding: '0.5rem 1rem' }}
+                        >
+                            <ArrowLeft className="w-4 h-4" style={{ display: 'block' }} />
+                            <span className="font-semibold text-sm" style={{ lineHeight: '1', display: 'block' }}>Back</span>
+                        </button>
 
+                        {/* Right: Logo Section */}
+                        <div className="shop-logo-section">
+                            <div className="shop-logo">
+                                <div className="shop-logo-main">Kodikara</div>
+                                <div className="shop-logo-sub">ENTERPRISES</div>
+                            </div>
+                            <div className="shop-tagline">Premium Bathware Solutions</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div className="user-tickets">
             <h2>My Support Tickets</h2>
             
             {/* Create New Ticket Form */}
@@ -209,6 +221,27 @@ const UserTickets = () => {
                     </tbody>
                 </table>
             </div>
+            </div>
+
+            {/* Footer */}
+            <footer className="bg-gradient-to-r from-[#25378C] to-blue-800 text-white py-16 px-4 sm:px-6 lg:px-8 mt-16">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="flex flex-col mb-4">
+                            <div className="text-2xl font-bold text-white tracking-wide">
+                                Kodikara
+                            </div>
+                            <div className="text-xs font-semibold text-blue-200 tracking-[0.2em] -mt-1">
+                                ENTERPRISES
+                            </div>
+                        </div>
+                        <p className="text-blue-200 mb-8">Your trusted partner for premium bathware solutions and exceptional quality products.</p>
+                        <div className="border-t border-blue-600 pt-8 text-blue-200">
+                            <p>&copy; 2025 Kodikara Enterprises. All rights reserved.</p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 };

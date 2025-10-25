@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingCart, ArrowRight, Menu, X } from 'lucide-react';
+import { ShoppingCart, LayoutDashboard } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import WaterClosetsPage from './WaterClosetsPage';
 import BasinsPage from './BasinsPage';
@@ -10,17 +11,38 @@ import CartCheckoutPage from './CartCheckoutPage';
 import './ShopPages.css';
 
 const ProductHomePage = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const navigate = useNavigate();
   const [cart, setCart] = useState([]);
   const [currentPage, setCurrentPage] = useState('home');
   const [userId, setUserId] = useState(null);
   const [cartCount, setCartCount] = useState(0);
+  const [categories, setCategories] = useState([]);
+  const [userRole, setUserRole] = useState(null);
+
+  // Get user role from sessionStorage
+  useEffect(() => {
+    const role = sessionStorage.getItem('userRole');
+    setUserRole(role);
+  }, []);
+
+  // Fetch categories from database
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get('http://localhost:8080/categories');
+        setCategories(response.data);
+      } catch (error) {
+        console.error('Error fetching categories:', error);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   // Get current user ID from localStorage
   useEffect(() => {
     const getCurrentUserId = async () => {
       try {
-        const username = localStorage.getItem('username');
+        const username = sessionStorage.getItem('username');
         
         if (username) {
           const response = await axios.get(`http://localhost:8080/api/admin/users/search?name=${encodeURIComponent(username)}`);
@@ -58,6 +80,27 @@ const ProductHomePage = () => {
     } catch (error) {
       console.error('Error fetching cart count:', error);
     }
+  };
+
+  // Helper function to convert category name to page key
+  const getCategoryPageKey = (categoryName) => {
+    return categoryName.toLowerCase().replace(/ /g, '-');
+  };
+
+  // Helper function to get category icon
+  const getCategoryIcon = (categoryName) => {
+    return `/images/${categoryName} Category Icon.png`;
+  };
+
+  // Helper function to get color scheme for each category
+  const getCategoryColors = (index) => {
+    const colorSchemes = [
+      { primary: '#2563eb', secondary: '#60a5fa', light: '#93c5fd', gradient: 'from-blue-600 to-cyan-600', hover: 'from-blue-700 to-cyan-700' },
+      { primary: '#0891b2', secondary: '#06b6d4', light: '#22d3ee', gradient: 'from-cyan-600 to-blue-600', hover: 'from-cyan-700 to-blue-700' },
+      { primary: '#9333ea', secondary: '#a855f7', light: '#c084fc', gradient: 'from-purple-600 to-blue-600', hover: 'from-purple-700 to-blue-700' },
+      { primary: '#059669', secondary: '#10b981', light: '#34d399', gradient: 'from-emerald-600 to-cyan-600', hover: 'from-emerald-700 to-cyan-700' },
+    ];
+    return colorSchemes[index % colorSchemes.length];
   };
 
   // Add to cart function that calls backend API
@@ -100,6 +143,7 @@ const ProductHomePage = () => {
       onBack={() => setCurrentPage('home')} 
       onAddToCart={addToCart}
       cartCount={cartCount}
+      isAuthenticated={!!userRole}
     />;
   }
   
@@ -108,6 +152,7 @@ const ProductHomePage = () => {
       onBack={() => setCurrentPage('home')} 
       onAddToCart={addToCart}
       cartCount={cartCount}
+      isAuthenticated={!!userRole}
     />;
   }
   
@@ -116,6 +161,7 @@ const ProductHomePage = () => {
       onBack={() => setCurrentPage('home')} 
       onAddToCart={addToCart}
       cartCount={cartCount}
+      isAuthenticated={!!userRole}
     />;
   }
   
@@ -124,6 +170,7 @@ const ProductHomePage = () => {
       onBack={() => setCurrentPage('home')} 
       onAddToCart={addToCart}
       cartCount={cartCount}
+      isAuthenticated={!!userRole}
     />;
   }
   
@@ -150,37 +197,81 @@ const ProductHomePage = () => {
               <div className="shop-tagline">Premium Bathware Solutions</div>
             </div>
 
-            {/* Desktop Navigation */}
-            <nav className="shop-nav">
-              <a href="#" className="shop-nav-link">Home</a>
-              <a href="#" className="shop-nav-link">Products</a>
-              <a href="#" className="shop-nav-link">About</a>
-              <a href="#" className="shop-nav-link">Contact</a>
-            </nav>
-
-            {/* Cart & Mobile Menu */}
-            <div className="shop-actions">
-              <button onClick={() => setCurrentPage('cart')} className="shop-cart-button">
-                <ShoppingCart className="w-6 h-6" />
-                <span className="hidden sm:block text-sm font-medium">Cart</span>
-                {cartCount > 0 && <span className="shop-cart-count">{cartCount}</span>}
-              </button>
-              <button className="shop-menu-button" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
+            {/* Dashboard and Cart Buttons OR Login Button */}
+            <div className="shop-actions" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              {userRole ? (
+                <>
+                  {/* Dashboard Button - Shows based on user role */}
+                  <button 
+                    onClick={() => navigate(userRole === 'ADMIN' ? '/admin' : '/customer')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      padding: '0.625rem 1.25rem',
+                      background: 'linear-gradient(to right, #2563eb, #0891b2)',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '0.75rem',
+                      fontWeight: '600',
+                      fontSize: '0.875rem',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s',
+                      boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.target.style.transform = 'translateY(-2px)';
+                      e.target.style.boxShadow = '0 6px 12px rgba(0, 0, 0, 0.15)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.target.style.transform = 'translateY(0)';
+                      e.target.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                    }}
+                  >
+                    <LayoutDashboard className="w-5 h-5" />
+                    <span>{userRole === 'ADMIN' ? 'Admin Dashboard' : 'Customer Dashboard'}</span>
+                  </button>
+                  
+                  <button onClick={() => setCurrentPage('cart')} className="shop-cart-button">
+                    <ShoppingCart className="w-6 h-6" />
+                    <span className="hidden sm:block text-sm font-medium">Cart</span>
+                    {cartCount > 0 && <span className="shop-cart-count">{cartCount}</span>}
+                  </button>
+                </>
+              ) : (
+                /* Login Button - Shows when not authenticated */
+                <button 
+                  onClick={() => navigate('/login')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.625rem 1.25rem',
+                    background: 'linear-gradient(to right, #2563eb, #0891b2)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '0.75rem',
+                    fontWeight: '600',
+                    fontSize: '0.875rem',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s',
+                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.transform = 'translateY(-2px)';
+                    e.target.style.boxShadow = '0 6px 12px rgba(0, 0, 0, 0.15)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.transform = 'translateY(0)';
+                    e.target.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                  }}
+                >
+                  <span>Login</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <div className="shop-mobile-menu">
-            <a href="#">Home</a>
-            <a href="#">Products</a>
-            <a href="#">About</a>
-            <a href="#">Contact</a>
-          </div>
-        )}
       </header>
 
       {/* Hero Section */}
@@ -199,12 +290,6 @@ const ProductHomePage = () => {
             Discover our premium collection of bathware solutions, from luxury shower systems to elegant fixtures. 
             Quality meets style in every product we offer.
           </p>
-          <div className="shop-hero-buttons">
-            <button onClick={() => setCurrentPage('products')} className="shop-hero-cta">
-              <span>Explore Collection</span>
-              <ArrowRight className="w-6 h-6" />
-            </button>
-          </div>
         </div>
         
         <div className="shop-floating shop-floating-1"></div>
@@ -226,105 +311,234 @@ const ProductHomePage = () => {
           </div>
 
           {/* Category Grid */}
-          <div className="shop-category-grid">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '2rem', maxWidth: '1400px', margin: '0 auto' }}>
             {/* Water Closets */}
-            <div className="shop-category-card">
-              <div className="shop-category-image-wrapper">
-                <img src="/images/Water Closets Category Icon.png" alt="Water Closets" className="shop-category-image" />
-                <div className="shop-category-overlay"></div>
-                <div className="shop-category-hover-overlay" style={{background: 'linear-gradient(to right, rgba(37, 99, 235, 0.2), transparent)'}}></div>
-                <div className="shop-category-content">
-                  <div className="shop-category-badge">
-                    <div className="shop-category-dot" style={{background: '#60a5fa'}}></div>
-                    <span className="shop-category-label" style={{color: '#93c5fd'}}>Premium Collection</span>
-                  </div>
-                  <h3 className="shop-category-name">Water Closets</h3>
-                  <p className="shop-category-desc">Premium toilets and commode systems for modern bathrooms</p>
-                  <button onClick={() => setCurrentPage('water-closets')} className="shop-category-button">
+            <div 
+              onClick={() => setCurrentPage('water-closets')}
+              className="category-card-custom"
+              style={{
+                background: 'white',
+                borderRadius: '1rem',
+                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-8px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '1';
+                if (button) button.style.opacity = '1';
+                if (img) img.style.transform = 'scale(1.1)';
+                if (title) title.style.color = '#2563eb';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '0';
+                if (button) button.style.opacity = '0';
+                if (img) img.style.transform = 'scale(1)';
+                if (title) title.style.color = '#1f2937';
+              }}
+            >
+              <div style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', background: 'linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%)' }}>
+                <img 
+                  src="/images/Water Closets Category Icon.png" 
+                  alt="Water Closets" 
+                  className="category-img"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', padding: '0', transition: 'transform 0.5s ease' }}
+                />
+                {/* Hover Overlay */}
+                <div className="hover-overlay" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.4)', opacity: 0, transition: 'opacity 0.3s ease' }}></div>
+                {/* View Collection Button */}
+                <div className="hover-button" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', opacity: 0, transition: 'opacity 0.3s ease' }}>
+                  <button style={{ background: 'linear-gradient(to right, #2563eb, #06b6d4)', color: 'white', padding: '0.75rem 2rem', borderRadius: '0.75rem', fontWeight: 'bold', fontSize: '1rem', border: 'none', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)', cursor: 'pointer' }}>
                     View Collection
                   </button>
                 </div>
+              </div>
+              <div style={{ padding: '1.5rem' }}>
+                <h3 className="category-title" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem', transition: 'color 0.3s ease' }}>Water Closets</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: '1.6' }}>Premium toilets and commode systems for modern bathrooms</p>
               </div>
             </div>
 
             {/* Basins */}
-            <div className="group relative overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-700 transform hover:-translate-y-3 hover:scale-[1.02]">
-              <div className="aspect-[4/3] relative">
-                <img
-                  src="/images/Basins Category Icon.png"
-                  alt="Basins"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            <div 
+              onClick={() => setCurrentPage('basins')}
+              className="category-card-custom"
+              style={{
+                background: 'white',
+                borderRadius: '1rem',
+                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-8px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '1';
+                if (button) button.style.opacity = '1';
+                if (img) img.style.transform = 'scale(1.1)';
+                if (title) title.style.color = '#06b6d4';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '0';
+                if (button) button.style.opacity = '0';
+                if (img) img.style.transform = 'scale(1)';
+                if (title) title.style.color = '#1f2937';
+              }}
+            >
+              <div style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', background: 'linear-gradient(135deg, #ecfeff 0%, #dbeafe 100%)' }}>
+                <img 
+                  src="/images/Basins Category Icon.png" 
+                  alt="Basins" 
+                  className="category-img"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', padding: '0', transition: 'transform 0.5s ease' }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                  <div className="flex items-center mb-3">
-                    <div className="w-2 h-2 bg-cyan-400 rounded-full mr-3"></div>
-                    <span className="text-cyan-300 font-semibold text-sm uppercase tracking-wider">Elegant Design</span>
-                  </div>
-                  <h3 className="text-4xl font-bold mb-3">Basins</h3>
-                  <p className="text-lg mb-6 opacity-90 leading-relaxed">Elegant wash basins and sinks for every style</p>
-                  <button
-                    onClick={() => setCurrentPage('basins')}
-                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300"
-                  >
+                <div className="hover-overlay" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.4)', opacity: 0, transition: 'opacity 0.3s ease' }}></div>
+                <div className="hover-button" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', opacity: 0, transition: 'opacity 0.3s ease' }}>
+                  <button style={{ background: 'linear-gradient(to right, #06b6d4, #2563eb)', color: 'white', padding: '0.75rem 2rem', borderRadius: '0.75rem', fontWeight: 'bold', fontSize: '1rem', border: 'none', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)', cursor: 'pointer' }}>
                     View Collection
                   </button>
                 </div>
+              </div>
+              <div style={{ padding: '1.5rem' }}>
+                <h3 className="category-title" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem', transition: 'color 0.3s ease' }}>Basins</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: '1.6' }}>Elegant wash basins and sinks for every style</p>
               </div>
             </div>
                     
             {/* Bathroom Sets */}
-            <div className="group relative overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-700 transform hover:-translate-y-3 hover:scale-[1.02]">
-              <div className="aspect-[4/3] relative">
-                <img
-                  src="/images/Bathroom Sets Category Icon.png"
-                  alt="Bathroom Sets"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            <div 
+              onClick={() => setCurrentPage('bathroom-sets')}
+              className="category-card-custom"
+              style={{
+                background: 'white',
+                borderRadius: '1rem',
+                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-8px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '1';
+                if (button) button.style.opacity = '1';
+                if (img) img.style.transform = 'scale(1.1)';
+                if (title) title.style.color = '#9333ea';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '0';
+                if (button) button.style.opacity = '0';
+                if (img) img.style.transform = 'scale(1)';
+                if (title) title.style.color = '#1f2937';
+              }}
+            >
+              <div style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', background: 'linear-gradient(135deg, #faf5ff 0%, #dbeafe 100%)' }}>
+                <img 
+                  src="/images/Bathroom Sets Category Icon.png" 
+                  alt="Bathroom Sets" 
+                  className="category-img"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', padding: '0', transition: 'transform 0.5s ease' }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                  <div className="flex items-center mb-3">
-                    <div className="w-2 h-2 bg-purple-400 rounded-full mr-3"></div>
-                    <span className="text-purple-300 font-semibold text-sm uppercase tracking-wider">Complete Solutions</span>
-                  </div>
-                  <h3 className="text-4xl font-bold mb-3">Bathroom Sets</h3>
-                  <p className="text-lg mb-6 opacity-90 leading-relaxed">Complete shower systems and bathroom packages</p>
-                  <button
-                    onClick={() => setCurrentPage('bathroom-sets')}
-                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300"
-                  >
+                <div className="hover-overlay" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.4)', opacity: 0, transition: 'opacity 0.3s ease' }}></div>
+                <div className="hover-button" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', opacity: 0, transition: 'opacity 0.3s ease' }}>
+                  <button style={{ background: 'linear-gradient(to right, #9333ea, #2563eb)', color: 'white', padding: '0.75rem 2rem', borderRadius: '0.75rem', fontWeight: 'bold', fontSize: '1rem', border: 'none', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)', cursor: 'pointer' }}>
                     View Collection
                   </button>
                 </div>
               </div>
+              <div style={{ padding: '1.5rem' }}>
+                <h3 className="category-title" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem', transition: 'color 0.3s ease' }}>Bathroom Sets</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: '1.6' }}>Complete shower systems and bathroom packages</p>
+              </div>
             </div>
 
             {/* Other Products */}
-            <div className="group relative overflow-hidden rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-700 transform hover:-translate-y-3 hover:scale-[1.02]">
-              <div className="aspect-[4/3] relative">
-                <img
-                  src="/images/Other Products Category icon.png"
-                  alt="Other Products"
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            <div 
+              onClick={() => setCurrentPage('other-products')}
+              className="category-card-custom"
+              style={{
+                background: 'white',
+                borderRadius: '1rem',
+                overflow: 'hidden',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-8px)';
+                e.currentTarget.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.2)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '1';
+                if (button) button.style.opacity = '1';
+                if (img) img.style.transform = 'scale(1.1)';
+                if (title) title.style.color = '#059669';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                const overlay = e.currentTarget.querySelector('.hover-overlay');
+                const button = e.currentTarget.querySelector('.hover-button');
+                const img = e.currentTarget.querySelector('.category-img');
+                const title = e.currentTarget.querySelector('.category-title');
+                if (overlay) overlay.style.opacity = '0';
+                if (button) button.style.opacity = '0';
+                if (img) img.style.transform = 'scale(1)';
+                if (title) title.style.color = '#1f2937';
+              }}
+            >
+              <div style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', background: 'linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%)' }}>
+                <img 
+                  src="/images/Other Products Category icon.png" 
+                  alt="Other Products" 
+                  className="category-img"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', padding: '0', transition: 'transform 0.5s ease' }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                  <div className="flex items-center mb-3">
-                    <div className="w-2 h-2 bg-emerald-400 rounded-full mr-3"></div>
-                    <span className="text-emerald-300 font-semibold text-sm uppercase tracking-wider">Accessories</span>
-                  </div>
-                  <h3 className="text-4xl font-bold mb-3">Other Products</h3>
-                  <p className="text-lg mb-6 opacity-90 leading-relaxed">Tiles, accessories, and miscellaneous bathroom items</p>
-                  <button 
-                    onClick={() => setCurrentPage('other-products')}
-                    className="bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white px-8 py-4 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300"
-                  >
+                <div className="hover-overlay" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0, 0, 0, 0.4)', opacity: 0, transition: 'opacity 0.3s ease' }}></div>
+                <div className="hover-button" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', opacity: 0, transition: 'opacity 0.3s ease' }}>
+                  <button style={{ background: 'linear-gradient(to right, #059669, #06b6d4)', color: 'white', padding: '0.75rem 2rem', borderRadius: '0.75rem', fontWeight: 'bold', fontSize: '1rem', border: 'none', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)', cursor: 'pointer' }}>
                     View Collection
                   </button>
                 </div>
+              </div>
+              <div style={{ padding: '1.5rem' }}>
+                <h3 className="category-title" style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '0.5rem', transition: 'color 0.3s ease' }}>Other Products</h3>
+                <p style={{ fontSize: '0.875rem', color: '#6b7280', lineHeight: '1.6' }}>Tiles, accessories, and miscellaneous bathroom items</p>
               </div>
             </div>
           </div>
@@ -334,52 +548,19 @@ const ProductHomePage = () => {
       {/* Footer */}
       <footer className="bg-gradient-to-r from-[#25378C] to-blue-800 text-white py-16 px-4 sm:px-6 lg:px-8 mt-16">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex flex-col mb-4">
-                <div className="text-2xl font-bold text-white tracking-wide">
-                  Kodikara
-                </div>
-                <div className="text-xs font-semibold text-blue-200 tracking-[0.2em] -mt-1">
-                  ENTERPRISES
-                </div>
+          <div className="flex flex-col items-center text-center">
+            <div className="flex flex-col mb-4">
+              <div className="text-2xl font-bold text-white tracking-wide">
+                Kodikara
               </div>
-              <p className="text-blue-200">Your trusted partner for premium bathware solutions and exceptional quality products.</p>
+              <div className="text-xs font-semibold text-blue-200 tracking-[0.2em] -mt-1">
+                ENTERPRISES
+              </div>
             </div>
-            
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Products</h4>
-              <ul className="space-y-2 text-blue-200">
-                <li><a href="#" className="hover:text-white transition-colors">Water Closets</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Basins</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Bathroom Sets</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Other Products</a></li>
-              </ul>
+            <p className="text-blue-200 mb-8">Your trusted partner for premium bathware solutions and exceptional quality products.</p>
+            <div className="border-t border-blue-600 pt-8 text-blue-200">
+              <p>&copy; 2025 Kodikara Enterprises. All rights reserved.</p>
             </div>
-            
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Support</h4>
-              <ul className="space-y-2 text-blue-200">
-                <li><a href="#" className="hover:text-white transition-colors">Customer Service</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Installation Guide</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Warranty</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Returns</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-blue-200">
-                <li>123 Colombo Road</li>
-                <li>Maharagama, Western Province</li>
-                <li>Sri Lanka</li>
-                <li>+94 11 123 4567</li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-blue-600 mt-12 pt-8 text-center text-blue-200">
-            <p>&copy; 2025 Kodikara Enterprises. All rights reserved.</p>
           </div>
         </div>
       </footer>
